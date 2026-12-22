@@ -54,6 +54,14 @@ jobs:
           if parser.count(old) != 1:
               raise SystemExit("Could not locate the expected SEP-0007 URI parsing block")
           parser_path.write_text(parser.replace(old, new))
+
+          signature_path = Path("src/xdr/sep7.ts")
+          signature_code = signature_path.read_text()
+          old_signature = "Buffer.from(unsignedUri + SEP7_SIGNING_SUFFIX, 'utf8')"
+          new_signature = "Buffer.from(SEP7_SIGNING_SUFFIX + unsignedUri, 'utf8')"
+          if signature_code.count(old_signature) != 1:
+              raise SystemExit("Could not locate the SEP-0007 signature payload construction")
+          signature_path.write_text(signature_code.replace(old_signature, new_signature))
           PY
           files=(
             "src/commands/__tests__/xdr-hash.test.ts"
