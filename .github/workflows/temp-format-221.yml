@@ -27,11 +27,8 @@ jobs:
 
           test_path = Path("src/xdr/__tests__/sep7.test.ts")
           test = test_path.read_text()
-          old = "&memo=skdjfasf&memo_type=MEMO_TEXT&msg="
-          new = "&memo=skdjfasf&msg="
-          if test.count(old) != 1:
-              raise SystemExit("Expected the published SEP-0007 test vector exactly once")
-          test_path.write_text(test.replace(old, new))
+          if test.count("&memo=skdjfasf&memo_type=MEMO_TEXT&msg=") != 1:
+              raise SystemExit("The published SEP-0007 test vector must retain memo_type=MEMO_TEXT")
 
           parser_path = Path("src/xdr/sep7.ts")
           parser = parser_path.read_text()
