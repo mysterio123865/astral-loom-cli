@@ -1,0 +1,39 @@
+name: Temporary PR 221 format validation
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feat/69-xdr-hash
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Format and emit the target files
+        shell: bash
+        run: |
+          files=(
+            "src/commands/__tests__/xdr-hash.test.ts"
+            "src/xdr/__tests__/sep7.test.ts"
+            "src/xdr/sep7.ts"
+          )
+          npx prettier --write "${files[@]}"
+          for file in "${files[@]}"; do
+            echo "<<<BEGIN_FORMATTED:$file>>>"
+            cat "$file"
+            echo "<<<END_FORMATTED:$file>>>"
+          done
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:coverage
